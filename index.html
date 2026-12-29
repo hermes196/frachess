@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frachess</title>
+    <meta name="apple-mobile-web-app-title" content="Frachess" />
+  </head>
+  <body>
+    <main>
+      <h1>Frachess</h1>
+      <p id="aviso" aria-live="polite"></p>
+      <div id="invitacion" hidden>
+        <input id="enlace" type="text" readonly aria-label="Enlace de la partida" />
+        <button id="compartir" type="button">Compartir</button>
+      </div>
+      <p id="estado" aria-live="polite"></p>
+      <div id="tablero"></div>
+      <button id="nueva" type="button">Nueva partida</button>
+      <button id="invitar" type="button">Jugar con un amigo</button>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
