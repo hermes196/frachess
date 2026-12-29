@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "motor": "node motor.mjs",
+    "predev": "node motor.mjs",
     "dev": "vite",
+    "prebuild": "node motor.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -14,6 +17,7 @@
   "dependencies": {
     "chess.js": "^1.4.0",
     "cm-chessboard": "^8.15.8",
-    "peerjs": "^1.5.5"
+    "peerjs": "^1.5.5",
+    "stockfish": "^19.0.2"
   }
 }

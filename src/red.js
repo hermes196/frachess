@@ -3,7 +3,7 @@
 import { Peer } from 'peerjs'
 
 // anfitrion: true si creas la sala. alRecibir/alConectar/alCambiar: avisos para main.js
-export function conectar({ sala, anfitrion, alRecibir, alConectar, alCambiar }) {
+export function conectar({ sala, anfitrion, admitir, datos, alRecibir, alConectar, alCambiar }) {
   const peer = anfitrion ? new Peer(sala) : new Peer()
   let conexion = null
 
@@ -27,14 +27,18 @@ export function conectar({ sala, anfitrion, alRecibir, alConectar, alCambiar }) 
   // El invitado llama a la sala
   function llamar() {
     if (anfitrion || conexion || !peer.open) return
-    preparar(peer.connect(sala, { reliable: true }))
+    preparar(peer.connect(sala, { reliable: true, metadata: datos }))
   }
 
   if (anfitrion) {
-    // Solo admite a un rival: si ya hay uno conectado, rechaza al resto
+    // Solo entra el rival que tú hayas aceptado; al resto se le cierra la puerta
     peer.on('connection', (nueva) => {
-      if (conexion?.open && conexion.peer !== nueva.peer) {
-        nueva.on('open', () => nueva.close())
+      const respuesta = admitir(nueva.metadata ?? undefined)
+      if (respuesta !== 'si') {
+        nueva.on('open', () => {
+          nueva.send({ tipo: 'rechazo', motivo: respuesta })
+          setTimeout(() => nueva.close(), 1000)
+        })
         return
       }
       preparar(nueva)

@@ -2,6 +2,8 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <!-- Seguridad: la página solo carga lo suyo y solo habla con el servidor de partidas -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Frachess</title>
     <link rel="apple-touch-icon" href="/public/frachess-icono.png" />
@@ -9,16 +11,48 @@
   </head>
   <body>
     <main>
+      <button id="idioma" type="button" data-t="otroIdioma"></button>
       <h1>Frachess</h1>
       <p id="aviso" aria-live="polite"></p>
       <div id="invitacion" hidden>
         <input id="enlace" type="text" readonly aria-label="Enlace de la partida" />
-        <button id="compartir" type="button">Compartir</button>
+        <button id="compartir" type="button" data-t="compartir"></button>
       </div>
       <p id="estado" aria-live="polite"></p>
       <div id="tablero"></div>
-      <button id="nueva" type="button">Nueva partida</button>
-      <button id="invitar" type="button">Jugar con un amigo</button>
+      <p id="consejo" aria-live="polite"></p>
+      <div id="ayudas" hidden>
+        <button id="pista" type="button" data-t="pista"></button>
+        <button id="deshacer" type="button" data-t="deshacer"></button>
+      </div>
+      <button id="nueva" type="button" data-t="nueva"></button>
+      <button id="invitar" type="button" data-t="invitar"></button>
+      <button id="contra" type="button" data-t="contra"></button>
+      <button id="salir" type="button" hidden data-t="salir"></button>
+      <div id="opciones" hidden>
+        <label><span data-t="nivel"></span>
+          <select id="nivel">
+            <option value="aprendiz" data-t="aprendiz"></option>
+            <option value="facil" data-t="facil"></option>
+            <option value="medio" data-t="medio"></option>
+            <option value="dificil" data-t="dificil"></option>
+          </select>
+        </label>
+        <label><span data-t="color"></span>
+          <select id="color">
+            <option value="w" data-t="w"></option>
+            <option value="b" data-t="b"></option>
+            <option value="azar" data-t="azar"></option>
+          </select>
+        </label>
+        <button id="empezar" type="button" data-t="empezar"></button>
+      </div>
+      <section id="salones" hidden>
+        <h2 data-t="salones"></h2>
+        <ul id="lista"></ul>
+        <p data-t="notaSalones"></p>
+      </section>
+      <p><a href="./motor/Copying.txt" data-t="motor"></a> · <a href="https://github.com/nmrugg/stockfish.js" data-t="codigo"></a></p>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
