@@ -1,6 +1,10 @@
 // Todos los textos de la app, en los dos idiomas. Cada móvil elige el suyo.
+// Los de "Aprender" son muchos y van aparte.
+import { APRENDER } from './textos-aprender.js'
+
 const TEXTOS = {
   es: {
+    ...APRENDER.es,
     otroIdioma: 'English',
     nueva: 'Nueva partida', invitar: 'Jugar con un amigo', contra: 'Jugar contra la máquina', salir: 'Dos jugadores',
     compartir: 'Compartir', enlace: 'Enlace de la partida', nivel: 'Nivel', color: 'Juegas con', empezar: 'Empezar',
@@ -36,6 +40,7 @@ const TEXTOS = {
     privado: 'Este navegador no permite guardar datos. Sal del modo privado.',
   },
   en: {
+    ...APRENDER.en,
     otroIdioma: 'Español',
     nueva: 'New game', invitar: 'Play with a friend', contra: 'Play the computer', salir: 'Two players',
     compartir: 'Share', enlace: 'Game link', nivel: 'Level', color: 'You play', empezar: 'Start',

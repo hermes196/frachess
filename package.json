@@ -9,7 +9,8 @@
     "dev": "vite",
     "prebuild": "node motor.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node pruebas/etapas.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.5"

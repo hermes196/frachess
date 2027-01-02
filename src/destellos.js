@@ -1,8 +1,9 @@
-// Destellos "mágicos" sobre la casilla donde se come una pieza
-export function destellos(casilla) {
-  const marco = document.querySelector(`#tablero rect[data-square="${casilla}"]`)
+// Destellos "mágicos" sobre la casilla donde se come una pieza o se recoge una estrella
+export function destellos(casilla, tablero = '#tablero') {
+  const marco = document.querySelector(`${tablero} rect[data-square="${casilla}"]`)
   if (!marco) return
   const { left, top, width, height } = marco.getBoundingClientRect()
+  if (!width) return // ese tablero no está a la vista
   const capa = document.createElement('div')
   capa.className = 'destellos'
   capa.style.left = `${left + width / 2 + window.scrollX}px`

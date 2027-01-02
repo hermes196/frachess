@@ -12,6 +12,7 @@ import { conectar } from './red.js'
 import { crearMotor } from './maquina.js'
 import { t, idioma, cambiarIdioma } from './textos.js'
 import { destellos } from './destellos.js'
+import { iniciarAprender, traducirAprender } from './aprender.js'
 import { leer, escribir, listaSalones, anotarSalon, borrarSalon, huella } from './salones.js'
 import './style.css'
 
@@ -76,6 +77,7 @@ function traducir() {
   mostrarEstado()
   if (maquina) mostrarAyudas()
   mostrarSalones()
+  traducirAprender()
 }
 
 // 4. Hace la jugada en las reglas y después actualiza la pantalla
@@ -396,6 +398,7 @@ async function pedirPalabra() {
 async function entrarEnSalon() {
   document.getElementById('invitar').hidden = true
   document.getElementById('contra').hidden = true
+  document.getElementById('abrir-aprender').hidden = true
   document.getElementById('salir').hidden = false
   document.getElementById('salir').dataset.t = 'volver'
   if (anfitrion) partida.loadPgn(leer(`sala-${sala}`))
@@ -460,6 +463,7 @@ if (sala === null) {
   entrarEnSalon()
 }
 
+if (sala === null) iniciarAprender()
 traducir()
 
 // Sin esto, el iPhone no ilumina los botones al tocarlos

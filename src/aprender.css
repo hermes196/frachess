@@ -1,0 +1,304 @@
+/* "Aprender": un camino que sube por una caña de bambú, a juego con el tablero */
+#pantalla-aprender {
+  --tinta: #3f2606;
+  --cana: #dcb872;
+  --nudo: #8a5f22;
+  --luz: #ffc933;
+  margin-top: -1.9rem; /* sube hasta la altura del botón de idioma */
+}
+
+#pantalla-aprender h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.35rem;
+  color: var(--tinta);
+}
+
+.volver {
+  display: block;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* El entrenador y su bocadillo */
+.entrenador {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  text-align: left;
+}
+
+.persona {
+  flex: 0 0 4.6rem;
+  align-self: flex-end;
+}
+
+.persona svg { display: block; width: 100%; }
+
+/* Habla: la boca se abre y se cierra */
+.boca-abierta { opacity: 0; transform-origin: 50px 66px; }
+.hablando .boca-cerrada { opacity: 0; }
+.hablando .boca-abierta { opacity: 1; animation: hablar 0.42s ease-in-out infinite; }
+@keyframes hablar {
+  0%, 100% { transform: scale(0.9, 0.2); }
+  30% { transform: scale(1, 1); }
+  55% { transform: scale(0.75, 0.55); }
+  80% { transform: scale(0.95, 0.85); }
+}
+
+/* Parpadea, sube las cejas si aciertas y las frunce si fallas */
+.ojos { transform-origin: 50px 47px; animation: parpadear 4.5s infinite; }
+@keyframes parpadear {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.1); }
+}
+.cejas path { transition: transform 0.2s; }
+.persona[data-tono='bien'] .cejas path { transform: translateY(-2.5px); }
+.ceja-i { transform-origin: 39.5px 40px; }
+.ceja-d { transform-origin: 60.5px 40px; }
+.persona[data-tono='mal'] .ceja-i { transform: rotate(-14deg); }
+.persona[data-tono='mal'] .ceja-d { transform: rotate(14deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ojos, .hablando .boca-abierta { animation: none; }
+}
+
+.globo {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #d9c49a;
+  border-radius: 0.8rem;
+  background: #fffdf7;
+  color: var(--tinta);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.globo::before {
+  content: '';
+  position: absolute;
+  left: -0.42rem;
+  top: calc(50% - 0.4rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid #d9c49a;
+  border-width: 0 0 1px 1px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+/* Sitio fijo para cuatro líneas: así el tablero no salta al cambiar el texto */
+#globo {
+  display: flex;
+  align-items: center;
+  min-height: 5.2rem;
+  box-sizing: border-box;
+}
+
+#globo[data-tono='bien'] { background: #eaf5dc; border-color: #9dbf74; }
+#globo[data-tono='mal'] { background: #fdeae2; border-color: #dd9a80; }
+#globo[data-tono='bien']::before { border-color: #9dbf74; }
+#globo[data-tono='mal']::before { border-color: #dd9a80; }
+
+/* El camino */
+#progreso {
+  width: 100%;
+  height: 0.7rem;
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #e4dac4;
+}
+
+#progreso::-webkit-progress-bar { background: #e4dac4; }
+#progreso::-webkit-progress-value { background: var(--luz); border-radius: 1rem; }
+#progreso::-moz-progress-bar { background: var(--luz); }
+
+#cuenta {
+  margin: 0.3rem 0 1rem;
+  font-size: 0.85rem;
+  color: #6d5a3a;
+}
+
+#etapas h3 {
+  margin: 1.6rem 0 0;
+  padding: 0.35rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--tinta);
+  color: #fff3d6;
+  font-size: 1rem;
+}
+
+.cana {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  /* la caña, con un nudo por etapa */
+  background:
+    linear-gradient(90deg, #0000 calc(50% - 9px), #b8904a 0, var(--cana) calc(50% - 4px), #f0d9a4 calc(50% - 1px), var(--cana) calc(50% + 4px), #a97f3b calc(50% + 9px), #0000 0);
+}
+
+button.etapa {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 4rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+}
+
+button.etapa:active,
+button.etapa:focus-visible {
+  background: none;
+  box-shadow: none;
+}
+
+.medalla {
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  box-sizing: border-box;
+  border: 3px solid var(--nudo);
+  border-radius: 50%;
+  background: #f6e7c4;
+}
+
+.medalla svg { width: 3.1rem; height: 3.1rem; }
+.signo { font-weight: 700; font-size: 1.35rem; }
+
+.rotulo {
+  grid-area: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-align: left;
+  line-height: 1.2;
+}
+
+/* Las etapas pares llevan el texto a la izquierda: el camino serpentea */
+.cana li:nth-child(even) .rotulo {
+  grid-area: 1 / 1;
+  text-align: right;
+  align-items: flex-end;
+}
+
+.rotulo b { font-size: 0.95rem; }
+.rotulo small { font-size: 0.8rem; color: #6d5a3a; }
+
+.marcas { display: flex; gap: 0.25rem; margin-top: 0.2rem; }
+.marcas i {
+  width: 0.55rem;
+  height: 0.55rem;
+  box-sizing: border-box;
+  border: 1.5px solid var(--nudo);
+  border-radius: 50%;
+}
+.marcas i.hecho { background: var(--luz); }
+
+.terminada .medalla { background: radial-gradient(circle at 35% 30%, #fff3c4, var(--luz) 70%); }
+.actual .medalla {
+  border-color: #d99a00;
+  box-shadow: 0 0 16px 6px var(--luz);
+}
+button.etapa:active .medalla,
+button.etapa:focus-visible .medalla { box-shadow: 0 0 14px 4px var(--luz); }
+
+/* Los cuatro pasos de la etapa */
+#pasos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#pasos button {
+  width: 100%;
+  margin: 0;
+  padding: 0.3rem 0;
+  color: var(--tinta);
+  font-size: 0.95rem;
+  border-color: #cdb78c;
+}
+
+#pasos small { margin-left: 0.3rem; color: #a87400; letter-spacing: -0.05em; }
+#pasos button.hecho { background: #fff3c4; }
+#pasos button[aria-current] { border-color: #d99a00; box-shadow: inset 0 0 0 2px #d99a00; }
+
+#tablero-aprender { width: 100%; }
+
+#mandos {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+#mandos button { margin: 0; padding: 0.7rem 0.9rem; }
+#mandos #siguiente { flex: 1; }
+
+/* La prueba de nivel */
+#respuestas {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+#respuestas.parejas { grid-template-columns: 1fr 1fr; }
+
+#respuestas button { margin: 0; padding: 0.6rem; }
+#respuestas .suave { border-color: transparent; background: none; color: #6d5a3a; }
+
+#respuestas button:disabled { opacity: 0.6; }
+#respuestas .correcta:disabled { opacity: 1; border-color: #5b9a3c; background: #e6f4db; color: #234a12; font-weight: 700; }
+#respuestas .errada:disabled { opacity: 1; border-color: #d2735f; background: #fde8e2; color: #7a2716; }
+
+.opciones-camino { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.opciones-camino button { margin: 0; padding: 0.5rem 0.8rem; font-size: 0.9rem; }
+
+/* Elegir entrenador */
+#candidatos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin: 0.6rem 0 0.9rem; }
+.candidato { margin: 0; padding: 0.25rem 0 0.35rem; border-color: #d9c49a; background: #fffdf7; overflow: hidden; }
+.candidato .cara, .candidato .nombre { display: block; }
+.candidato .nombre { font-size: 0.8rem; }
+.candidato[aria-pressed='true'] { border-color: #d99a00; background: #fff3cc; box-shadow: 0 0 0 2px #d99a00; font-weight: 700; }
+.presentacion { flex-direction: column-reverse; gap: 0.9rem; }
+.presentacion .persona { flex: none; align-self: center; width: min(15rem, 62vw); }
+.presentacion .globo { flex: none; display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 6.4rem; font-size: 1.05rem; }
+.presentacion .globo::before { left: calc(50% - 0.35rem); top: auto; bottom: -0.42rem; transform: rotate(-45deg); }
+#elegir { width: 100%; margin: 0; }
+#nota-personaje { margin: 0.7rem 0 0; font-size: 0.75rem; line-height: 1.35; color: #6d5a3a; }
+
+.saltada { opacity: 0.6; }
+
+#abrir-aprender,
+#siguiente,
+.destacado {
+  background: var(--luz, #ffc933);
+  border-color: #b27d00;
+  font-weight: 600;
+}
+
+/* Recoger estrellas */
+.cm-chessboard .markers .marker.marker-estrella {
+  fill: #ffc933;
+  stroke: #7a4a00;
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+}
+
+[hidden] { display: none !important; }

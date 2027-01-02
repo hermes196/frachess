@@ -10,6 +10,12 @@ const NIVELES = {
   dificil: { fuerza: 20, orden: 'go movetime 1500', azar: 0 },
 }
 
+// El rival del partido de cada etapa de "Aprender", de la 1 (casi todo al azar) a la 30
+export function rivalDeEtapa(n) {
+  if (n <= 15) return { fuerza: 0, orden: 'go depth 1', azar: Math.max(0, 0.95 - (n - 1) * 0.06) }
+  return { fuerza: Math.round((n - 15) * 0.8), orden: `go depth ${1 + Math.round((n - 15) / 2)}`, azar: 0 }
+}
+
 export function crearMotor() {
   const worker = new Worker(`${import.meta.env.BASE_URL}motor/stockfish.js`)
   let responder = null
@@ -23,8 +29,9 @@ export function crearMotor() {
   worker.postMessage('uci')
 
   return {
+    // nivel: un nombre de NIVELES o directamente { fuerza, orden, azar }
     async pensar(fen, nivel) {
-      const { fuerza, orden, azar } = NIVELES[nivel]
+      const { fuerza, orden, azar } = NIVELES[nivel] ?? nivel
       if (Math.random() < azar) {
         const legales = new Chess(fen).moves({ verbose: true })
         const { from, to, promotion } = legales[Math.floor(Math.random() * legales.length)]

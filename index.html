@@ -12,6 +12,7 @@
   <body>
     <main>
       <button id="idioma" type="button" data-t="otroIdioma"></button>
+      <div id="juego">
       <h1>Frachess</h1>
       <p id="aviso" aria-live="polite"></p>
       <div id="invitacion" hidden>
@@ -25,6 +26,7 @@
         <button id="pista" type="button" data-t="pista"></button>
         <button id="deshacer" type="button" data-t="deshacer"></button>
       </div>
+      <button id="abrir-aprender" type="button" data-t="aprender"></button>
       <button id="nueva" type="button" data-t="nueva"></button>
       <button id="invitar" type="button" data-t="invitar"></button>
       <button id="contra" type="button" data-t="contra"></button>
@@ -53,6 +55,54 @@
         <p data-t="notaSalones"></p>
       </section>
       <p><a href="./motor/Copying.txt" data-t="motor"></a> · <a href="https://github.com/nmrugg/stockfish.js" data-t="codigo"></a></p>
+      </div>
+      <section id="pantalla-aprender" hidden>
+        <div id="camino">
+          <button id="volver-juego" class="volver" type="button" data-t="volverJuego"></button>
+          <h2 data-t="aprendeTitulo"></h2>
+          <div class="entrenador">
+            <div class="persona"></div>
+            <p class="globo" id="saludo"></p>
+          </div>
+          <progress id="progreso"></progress>
+          <p id="cuenta"></p>
+          <div class="opciones-camino">
+            <button id="hacer-prueba" type="button" data-t="hacerPrueba"></button>
+            <button id="cambiar-entrenador" type="button" data-t="cambiarEntrenador"></button>
+          </div>
+          <div id="etapas"></div>
+          <button id="borrar-progreso" type="button" data-t="borrarProgreso"></button>
+        </div>
+        <div id="eleccion" hidden>
+          <button id="dejar-eleccion" class="volver" type="button" data-t="volverAtras"></button>
+          <h2 data-t="eligeEntrenador"></h2>
+          <div id="candidatos"></div>
+          <div class="entrenador presentacion">
+            <div id="candidato" class="persona"></div>
+            <p id="presentacion" class="globo" role="status"></p>
+          </div>
+          <button id="elegir" class="destacado" type="button"></button>
+          <p id="nota-personaje" data-t="notaPersonaje"></p>
+        </div>
+
+        <div id="leccion" hidden>
+          <button id="ver-camino" class="volver" type="button" data-t="volverCamino"></button>
+          <h2 id="titulo-etapa"></h2>
+          <ol id="pasos"></ol>
+          <div class="entrenador">
+            <div class="persona"></div>
+            <p class="globo" id="globo"><span id="voz" aria-live="polite"></span></p>
+          </div>
+          <div id="tablero-aprender"></div>
+          <div id="respuestas" hidden></div>
+          <div id="mandos">
+            <button id="pista-paso" type="button" data-t="pista"></button>
+            <button id="deshacer-paso" type="button" data-t="deshacer"></button>
+            <button id="repetir" type="button" data-t="repetir"></button>
+            <button id="siguiente" type="button" hidden></button>
+          </div>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
