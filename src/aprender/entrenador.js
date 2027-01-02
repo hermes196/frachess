@@ -1,9 +1,10 @@
 // Los entrenadores de "Aprender", en dibujo animado. Mueven la boca al hablar
-// (boca, parpadeo y cejas se mueven desde aprender.css). Son caricaturas hechas para Frachess.
+// (boca, parpadeo y cejas se mueven desde aprender.css). Volen, Levy y Bobby son caricaturas hechas
+// para Frachess; Martin y Max son inventados.
 //
 // Todos comparten cara, ojos, nariz y boca. Cada uno añade:
 //   piel, pelo: [color claro, color oscuro] · iris: color de ojos
-//   ropa: detrás de la cara · peinado: encima de la cara · barba, extra: opcionales
+//   detras: la ropa · peinado: encima de la cara · barba, gafas, extra: opcionales
 // En los dibujos, url(#en-...) son los colores definidos abajo.
 import { $ } from '../utiles.js'
 
@@ -16,6 +17,9 @@ const SUDADERA = `
   <path d="M40 66 V82 Q50 89 60 82 V66Z" fill="url(#en-cuello)"/>
   <path d="M37 77 Q28 80 29 86 Q38 96 50 95 Q62 96 71 86 Q72 80 63 77 L61 82 Q50 91 39 82Z" fill="url(#en-ropa)"/>`
 
+const gafas = (color) => `<g fill="#fff" fill-opacity=".22" stroke="${color}" stroke-width="2.2" stroke-linecap="round">
+    <circle cx="40" cy="47.5" r="8.6"/><circle cx="60" cy="47.5" r="8.6"/><path d="M48.5 46.5 Q50 45 51.5 46.5M31.5 46 L27.5 44.5M68.5 46 L72.5 44.5" fill="none"/></g>`
+
 const PERSONAS = {
   volen: {
     piel: ['#fadcbd', '#e0ab80'], pelo: ['#6f4a2d', '#43280f'], ropa: ['#58a83f', '#2f6f24'], iris: '#5d4024',
@@ -26,13 +30,17 @@ const PERSONAS = {
       <path d="M37 11 Q34 4 28 3M63 11 Q66 4 72 3" fill="none" stroke="#2f6f24" stroke-width="2.2"/>
       <circle cx="27" cy="3.8" r="3" fill="#8fe06a"/><circle cx="73" cy="3.8" r="3" fill="#8fe06a"/>`,
   },
-  magnus: {
-    piel: ['#fce0c6', '#e6b28a'], pelo: ['#d3a869', '#946a38'], ropa: ['#2f4468', '#1b2740'], iris: '#5b7d97', cejas: '#7d5930',
+  martin: {
+    piel: ['#fce0c6', '#e6b28a'], pelo: ['#8a5a34', '#573316'], ropa: ['#3f7d78', '#245350'], iris: '#4f6b3a', cejas: '#573316',
     cara: 'M27 34 Q28 14 50 14 Q72 14 73 34 L72.5 57 Q71 69 62 76 Q50 81 38 76 Q29 69 27.5 57Z',
-    detras: `${TRAJE}<path d="M38 78 L33 86 L43 97 L50 90Z M62 78 L67 86 L57 97 L50 90Z" fill="#fff"/><path d="M43 97 L50 90 L57 97 L56 100 H44Z" fill="url(#en-cuello)"/>${SOLAPAS}`,
-    peinado: `<path d="M27 46 L25.5 33 Q24 18 36 11 Q41 6 49 8 Q57 3 65 9 Q76 15 74.5 33 L73 46 L71 36 Q69 30 66 27 Q61 29 57 24 Q53 29 46 25 Q42 30 36 27 Q31 30 29.5 37Z" fill="url(#en-pelo)"/>`,
-    mechones: 'M37 25 Q37 17 43 13M47 23 Q48 15 55 11M58 22 Q62 17 66 17',
-    barba: ['#946a38', 0.2],
+    // Jersey con el cuello de la camisa por fuera
+    detras: `<path d="M6 100 Q8 87 24 84 L38 79 L62 79 L76 84 Q92 87 94 100Z" fill="url(#en-ropa)"/>
+      <path d="M40 66 V82 L50 92 L60 82 V66Z" fill="url(#en-cuello)"/>
+      <path d="M38 78 L32 86 L43 96 L50 91Z M62 78 L68 86 L57 96 L50 91Z" fill="#fff"/>`,
+    // Peinado con raya al lado
+    peinado: `<path d="M27 47 L25.5 33 Q24 17 37 10 Q50 3 63 9 Q77 15 74.5 34 L73 47 L71 36 Q70 29 64 26 Q52 27 42 18 Q40 27 32 30 Q30 32 29.5 37Z" fill="url(#en-pelo)"/>`,
+    mechones: 'M46 17 Q54 22 64 21M47 12 Q56 15 66 16M35 23 Q37 18 40 15',
+    gafas: '#33261c',
   },
   levy: {
     piel: ['#fadcbd', '#dea67a'], pelo: ['#4b3020', '#22140b'], ropa: ['#4c5566', '#2a303c'], iris: '#4a3019', cejas: '#22140b',
@@ -49,14 +57,18 @@ const PERSONAS = {
     peinado: `<path d="M27.5 46 L26 32 Q25 15 40 9 Q56 3 68 11 Q77 18 74 33 L72.5 46 L70 37 Q70 28 65 24 Q52 27 38 20 Q32 25 30.5 37Z" fill="url(#en-pelo)"/>`,
     mechones: 'M38 20 Q39 13 46 10M45 21 Q49 14 58 11M54 23 Q61 18 67 18',
   },
-  hikaru: {
-    piel: ['#f8d8b2', '#dba673'], pelo: ['#3a3430', '#12100f'], ropa: ['#c23b32', '#7f1d1b'], iris: '#3a2413', cejas: '#1b1513',
-    barba: ['#1b1513', 0.78],
-    detras: `${TRAJE}<path d="M40 77 L34 83 L44 95 L50 89Z M60 77 L66 83 L56 95 L50 89Z" fill="#f4f1ea"/>`,
-    peinado: `<path d="M28 46 L26.5 32 Q26 20 35 13 L37 8 L42 10 L46 5 L50 9 L56 5 L59 10 L65 9 L66 14 Q75 20 73.5 33 L72 46 L70 35 L66 27 L62 30 L58 25 L53 30 L48 25 L43 30 L39 26 L34 30 Q31 32 30 37Z" fill="url(#en-pelo)"/>`,
-    // Los cascos de retransmitir partidas
-    extra: `<path d="M24 44 Q20 5 50 4.5 Q80 5 76 44" fill="none" stroke="#2b2f38" stroke-width="4.5"/>
-      <rect x="18.5" y="41" width="9.5" height="18" rx="4.5" fill="#3c424e"/><rect x="72" y="41" width="9.5" height="18" rx="4.5" fill="#3c424e"/>`,
+  max: {
+    piel: ['#fcdcc0', '#e2aa82'], pelo: ['#c08a4a', '#83561f'], ropa: ['#f7f4ec', '#d8d3c4'], iris: '#3f7196', cejas: '#83561f',
+    // Camiseta marinera y pañuelo rojo
+    detras: `<path d="M6 100 Q8 87 24 84 L38 79 L62 79 L76 84 Q92 87 94 100Z" fill="url(#en-ropa)"/>
+      <path d="M20 87.5 Q50 96 80 87.5M9.5 94 Q50 104 90.5 94" fill="none" stroke="#25406e" stroke-width="3.2"/>
+      <path d="M40 66 V82 Q50 89 60 82 V66Z" fill="url(#en-cuello)"/>
+      <path d="M36.5 78 Q50 89 63.5 78 L65 83.5 Q50 95 35 83.5Z" fill="#c8352b"/>
+      <path d="M48 89 L41 99 L48.5 97 L51 91 L55.5 97.5 L60 93 L53 88Z" fill="#c8352b"/>`,
+    peinado: `<path d="M27.5 48 L26 33 Q27 24 34 22 H66 Q73 24 74 33 L72.5 48 L70.5 37 Q69 31 63 29 Q56 32 50 28 Q43 33 37 29.5 Q31 31 29.5 38Z" fill="url(#en-pelo)"/>`,
+    // La boina
+    extra: `<g transform="translate(0 3.4)"><path d="M27 25 Q15 23 19 13 Q27 1 53 2 Q78 3 83 13 Q86 21 73 24.5 Q50 16.5 27 25Z" fill="#25406e"/>
+      <path d="M26.5 26.5 Q50 17.5 73.5 26 L73 22.3 Q50 14 27 22.8Z" fill="#182c50"/><path d="M52 2.5 Q51.5 -1 54.5 -2" fill="none" stroke="#182c50" stroke-width="2.6"/></g>`,
   },
 }
 
@@ -84,6 +96,7 @@ function dibujar(p) {
   <g class="cejas" fill="none" stroke="${p.cejas ?? '#3d2413'}" stroke-width="3" stroke-linecap="round"><path class="ceja-i" d="M34 41 Q39 37.5 45 40.5"/><path class="ceja-d" d="M55 40.5 Q61 37.5 66 41"/></g>
   <g class="ojos">${ojo(40, p.iris)}${ojo(60, p.iris)}</g>
   <path d="M49 46 Q47.5 54 45.5 57.5 Q47 60.5 50.5 60 Q53.5 60 54 57.8" fill="none" stroke="#a96f45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  ${p.gafas ? gafas(p.gafas) : ''}
   <path class="boca-cerrada" d="M42 66.5 Q50 70.5 58.5 65.5" fill="none" stroke="#8a3325" stroke-width="2.1" stroke-linecap="round"/>
   <g class="boca-abierta"><path d="M42 65.2 Q50 63.5 58 65.2 Q57 72.6 50 72.6 Q43 72.6 42 65.2Z" fill="#6e1f17" stroke="#8a3325" stroke-width="1.2"/><path d="M44 65.7 Q50 64.6 56 65.7 L55.4 67.4 Q50 66.5 44.6 67.4Z" fill="#fff"/><path d="M46 70.8 Q50 67.8 54 70.8 Q52 72.2 50 72.2 Q48 72.2 46 70.8Z" fill="#e0756a"/></g>
 </svg>`
