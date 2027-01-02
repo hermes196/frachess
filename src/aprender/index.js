@@ -7,7 +7,7 @@
 import { $ } from '../utiles.js'
 import { ETAPAS } from './etapas.js'
 import { entrenadorElegido, sinNivel } from './progreso.js'
-import { iniciarCamino, abrirCamino, pintarCamino } from './camino.js'
+import { iniciarCamino, abrirCamino, pintarCamino, rotularAprender } from './camino.js'
 import { iniciarEleccion, abrirEleccion, rotularEleccion } from './eleccion.js'
 import { abrirPrueba, cerrarPrueba, traducirPrueba } from './prueba.js'
 import { iniciarLeccion, abrirLeccion, cerrarLeccion, traducirLeccion } from './leccion.js'
@@ -27,12 +27,13 @@ function mostrar() {
   if (pantalla === 'prueba') cerrarPrueba()
   const anterior = cerrarLeccion()
   const etapa = ETAPAS.find((e) => e.clave === clave)
-  if (!dentro) pantalla = null
-  else if (clave === 'entrenador' || clave === 'prueba') pantalla = clave
+  if (!dentro) {
+    pantalla = null
+    rotularAprender()
+  } else if (clave === 'entrenador' || clave === 'prueba') pantalla = clave
   else pantalla = etapa ? 'leccion' : 'camino'
 
   const conTablero = pantalla === 'prueba' || pantalla === 'leccion'
-  $('juego').hidden = dentro
   $('pantalla-aprender').hidden = !dentro
   $('camino').hidden = pantalla !== 'camino'
   $('eleccion').hidden = pantalla !== 'entrenador'
@@ -48,6 +49,7 @@ function mostrar() {
 }
 
 export function traducirAprender() {
+  rotularAprender()
   if (pantalla === 'camino') pintarCamino()
   if (pantalla === 'entrenador') rotularEleccion()
   if (pantalla === 'prueba') traducirPrueba()

@@ -1,6 +1,7 @@
 // Una etapa abierta: sus cuatro pasos, las estrellas y los botones de debajo del tablero
 import { $, crear } from '../utiles.js'
 import { t } from '../textos.js'
+import { preguntar } from '../dialogo.js'
 import { ETAPAS } from './etapas.js'
 import { decir, repetirVoz } from './entrenador.js'
 import { PASOS, notas, anotar, terminada, olvidarPartido } from './progreso.js'
@@ -94,8 +95,10 @@ function avanzar() {
   else location.hash = otra ? `aprender/${otra.clave}` : 'aprender'
 }
 
-function repetir() {
-  if (juego.aMedias?.() && !confirm(t().preguntaNueva)) return
+async function repetir() {
+  const este = juego
+  if (juego.aMedias?.() && !await preguntar(t().preguntaNueva)) return
+  if (este !== juego) return
   if (etapa.pasos[indice].tipo === 'partido') olvidarPartido(etapa)
   abrirPaso(indice)
 }

@@ -1,21 +1,13 @@
 // El camino con las 30 etapas
-import { $, crear } from '../utiles.js'
+import { $, crear, pieza } from '../utiles.js'
 import { t } from '../textos.js'
 import { BLOQUES, ETAPAS } from './etapas.js'
 import { hablar } from './entrenador.js'
+import { preguntar } from '../dialogo.js'
 import { PASOS, notas, suma, terminada, nivel, etapaActual, estrellasTotales, borrarProgreso } from './progreso.js'
 
-// Una pieza del juego (el dibujo ya está en la página, lo carga el tablero) o un signo
-function dibujo(icono) {
-  if (!/^[wb][kqrbnp]$/.test(icono)) return crear('span', 'signo', icono)
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('viewBox', '0 0 40 40')
-  svg.setAttribute('aria-hidden', 'true')
-  const uso = document.createElementNS('http://www.w3.org/2000/svg', 'use')
-  uso.setAttribute('href', `#${icono}`)
-  svg.append(uso)
-  return svg
-}
+// El dibujo de la etapa: una pieza o un signo de la notación de ajedrez
+const dibujo = (icono) => (/^[wb][kqrbnp]$/.test(icono) ? pieza(icono) : crear('span', 'signo', icono))
 
 function botonEtapa(etapa, actual) {
   const { titulo, lema } = t().etapas[etapa.clave]
@@ -33,6 +25,12 @@ function botonEtapa(etapa, actual) {
   boton.setAttribute('aria-label', `${t().etapa(numero)}: ${titulo}. ${lema}. ${suma(estrellas)}/${PASOS * 3} ★`)
   boton.addEventListener('click', () => { location.hash = `aprender/${etapa.clave}` })
   return boton
+}
+
+// Lo que se lee en el botón de la portada: las etapas hechas, si ya has empezado
+export function rotularAprender() {
+  const hechas = ETAPAS.filter(terminada).length
+  $('aprender-lema').textContent = hechas ? t().progreso(hechas, ETAPAS.length) : t().aprenderLema
 }
 
 export function pintarCamino() {
@@ -62,8 +60,8 @@ export function abrirCamino(anterior) {
 }
 
 export function iniciarCamino() {
-  $('borrar-progreso').addEventListener('click', () => {
-    if (!confirm(t().preguntaProgreso)) return
+  $('borrar-progreso').addEventListener('click', async () => {
+    if (!await preguntar(t().preguntaProgreso)) return
     borrarProgreso()
     pintarCamino()
   })

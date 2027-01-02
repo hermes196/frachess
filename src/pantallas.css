@@ -1,0 +1,270 @@
+/* La portada, elegir rival y la partida: un bosque de bambú y botones de madera con relieve */
+@import '@fontsource/lilita-one/latin.css';
+
+:root {
+  --letra: 'Lilita One', ui-rounded, system-ui, sans-serif;
+  --tinta: #3f2606;
+  --crema: #fff6dc;
+  --oro: #ffc933;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #eef0bd url('./bosque.svg') center top / cover;
+}
+/* En "Aprender" se lee más: el bosque queda detrás de la niebla */
+body[data-pantalla='aprender']::before { background-image: linear-gradient(#fbf6e4d9, #fbf6e4d9), url('./bosque.svg'); }
+
+#portada, #rival, #partida { margin-top: -2rem; color: var(--tinta); }
+#portada h2, #rival h2, #rival h3, #partida h2 { margin: 0; font: 400 1.4rem/1.2 var(--letra); }
+
+/* 1. Las piezas de la interfaz */
+.pieza { display: block; width: 100%; overflow: visible; }
+
+/* Un botón de madera: el canto de abajo se hunde al tocarlo */
+.modo {
+  --cara: #f3d898;
+  --canto: #a8722f;
+  --filo: #6b3d14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  width: 100%;
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.9rem;
+  border: 2px solid var(--filo);
+  border-radius: 1.1rem;
+  background: linear-gradient(#fff6, #fff0 60%), var(--cara);
+  box-shadow: inset 0 2px 0 #fff8, 0 5px 0 var(--canto), 0 7px 0 var(--filo), 0 12px 14px #3f260640;
+  color: var(--tinta);
+  text-align: left;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.modo:active, .modo:focus-visible {
+  border-color: var(--filo);
+  background: linear-gradient(#fff6, #fff0 60%), var(--cara);
+}
+.modo:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }
+.modo:active {
+  transform: translateY(5px);
+  box-shadow: inset 0 2px 0 #fff8, 0 0 0 var(--canto), 0 2px 0 var(--filo), 0 0 22px 6px var(--oro);
+}
+.modo b { font: 400 1.3rem/1.1 var(--letra); }
+.modo small { display: block; margin-top: 0.15rem; font-size: 0.85rem; line-height: 1.2; }
+
+.oro { --cara: #ffc933; --canto: #c98a00; }
+.rojo { --cara: #b5412a; --canto: #7c2413; --filo: #4d1408; color: var(--crema); }
+.verde { --cara: #4f7f2d; --canto: #335a19; --filo: #1f3a0d; color: var(--crema); }
+.azul { --cara: #2f6b86; --canto: #1c4a60; --filo: #0f2f3f; color: var(--crema); }
+.rojo, .verde, .azul { background: linear-gradient(#fff3, #fff0 60%), var(--cara); box-shadow: inset 0 2px 0 #fff4, 0 5px 0 var(--canto), 0 7px 0 var(--filo), 0 12px 14px #3f260640; }
+:is(.rojo, .verde, .azul):is(:active, :focus-visible) { background: linear-gradient(#fff3, #fff0 60%), var(--cara); }
+
+.cartel {
+  box-sizing: border-box;
+  padding: 0.9rem 1rem;
+  border: 2px solid #6b3d14;
+  border-radius: 1.1rem;
+  background: var(--crema);
+  box-shadow: 0 5px 0 #a8722f, 0 7px 0 #6b3d14, 0 12px 18px #3f260650;
+}
+
+.redondo {
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  border: 2px solid #6b3d14;
+  border-radius: 50%;
+  background: #f3d898;
+  box-shadow: inset 0 2px 0 #fff8, 0 3px 0 #a8722f;
+  font: 400 1.7rem/1 var(--letra);
+}
+
+#idioma,
+.volver {
+  top: 0.65rem;
+  padding: 0.45rem 0.8rem;
+  border: 2px solid #6b3d14;
+  border-radius: 2rem;
+  background: #f3d898;
+  box-shadow: inset 0 2px 0 #fff8, 0 3px 0 #a8722f;
+  font: 400 0.85rem/1.1 var(--letra);
+}
+
+.barra { display: flex; align-items: center; min-height: 2.9rem; padding-right: 5.6rem; gap: 0.7rem; text-align: left; }
+
+/* 2. La portada */
+#portada h1 {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 2.4rem 0 0;
+  color: #ffce3d;
+  font: 400 min(4.1rem, 17vw)/0.9 var(--letra);
+  filter: drop-shadow(0 2px 0 #6b3d14) drop-shadow(0 -2px 0 #6b3d14) drop-shadow(2px 0 0 #6b3d14) drop-shadow(-2px 0 0 #6b3d14) drop-shadow(0 4px 0 #6b3d14);
+}
+/* La "a" es la torre del icono */
+#portada h1 svg { width: 0.72em; height: 0.95em; margin: 0 -0.03em 0.06em; fill: #ffce3d; }
+
+#escena {
+  position: relative;
+  left: 50%;
+  width: min(100vw, 34rem);
+  aspect-ratio: 390 / 179;
+  margin: -0.4rem 0 1.1rem;
+  transform: translateX(-50%);
+  background: url('./mesa.svg') center bottom / 100% 83% no-repeat;
+}
+#escena .pieza { position: absolute; transform-origin: 50% 92%; animation: caer 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) backwards; }
+#escena .p1 { width: 21%; right: 20%; bottom: 47%; animation-delay: 0.25s; }
+#escena .p2 { width: 19%; right: 36%; bottom: 52%; animation-delay: 0.15s; }
+#escena .p3 { width: 25%; right: 3%; bottom: 29%; animation-delay: 0.35s; }
+#escena .p4 { width: 27%; left: 4%; bottom: 31%; animation-delay: 0.45s; }
+#escena .p5 { width: 24%; left: 24%; bottom: 22%; animation-delay: 0.55s; }
+#escena .p6 { width: 33%; left: 41%; bottom: 7%; animation-delay: 0.65s; }
+#escena .espejo use { transform: scaleX(-1); transform-origin: 20px 20px; }
+#escena.quieta .pieza { animation: none; }
+@keyframes caer { from { opacity: 0; transform: translateY(-3.5rem); } }
+
+.modo .figura { display: flex; flex: none; width: 3.5rem; margin: -0.5rem 0; filter: drop-shadow(0 2px 2px #0006); }
+.modo .letrero { flex: 1; }
+#contra b, #abrir-aprender b { font-size: 1.5rem; }
+.pareja { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.pareja .modo { flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.5rem 0.7rem; text-align: center; }
+.pareja .figura { width: auto; margin: 0; }
+.pareja .pieza { width: 2.9rem; margin: 0 -0.35rem; }
+
+#salones { margin: 0.5rem 0 1rem; }
+#salones p { margin: 0.7rem 0 0; font-size: 0.8rem; line-height: 1.35; }
+#lista { display: grid; gap: 0.5rem; list-style: none; margin: 0.6rem 0 0; padding: 0; }
+#lista li { display: flex; gap: 0.5rem; }
+#lista button { margin: 0; padding: 0.65rem 0.9rem; border: 2px solid #c9a566; border-radius: 0.8rem; background: #fffdf7; }
+#lista button:first-child { flex: 1; text-align: left; }
+
+/* Las licencias tienen que poder consultarse, pero no estorbar */
+#acerca { margin-top: 1rem; font-size: 0.8rem; }
+#acerca summary { cursor: pointer; list-style: none; padding: 0.5rem; }
+#acerca summary::-webkit-details-marker { display: none; }
+#acerca p { margin: 0 0 0.6rem; }
+#acerca a { color: inherit; }
+
+/* 3. Elegir rival */
+#niveles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 0.8rem 0 1.1rem; }
+#colores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.6rem 0 1.3rem; }
+.carta {
+  position: relative;
+  margin: 0;
+  padding: 0.5rem 0.4rem 0.7rem;
+  border: 2px solid #6b3d14;
+  border-radius: 1.1rem;
+  background: var(--crema);
+  box-shadow: 0 4px 0 #a8722f, 0 6px 0 #6b3d14;
+  color: var(--tinta);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.carta .pieza { width: 5.2rem; margin: 0 auto 0.1rem; }
+.carta b { display: block; font: 400 1.2rem/1.2 var(--letra); }
+.carta small { font-size: 0.8rem; }
+#colores .carta { padding: 0.35rem 0.2rem 0.55rem; }
+#colores .pieza { display: inline-block; width: 2.9rem; margin: 0 -0.4rem; }
+#colores b { font-size: 1rem; }
+.carta[aria-pressed='true'] {
+  border-color: #a86f00;
+  background: linear-gradient(#fff3c4, var(--oro));
+  box-shadow: 0 4px 0 #c98a00, 0 6px 0 #6b3d14, 0 0 0 4px #fff, 0 0 20px 8px #ffc933b0;
+  transform: translateY(-2px);
+}
+#empezar { min-height: 3.6rem; }
+#empezar b { font-size: 1.7rem; }
+
+/* 4. La partida */
+#estado { flex: 1; margin: 0; font: 400 1.1rem/1.15 var(--letra); }
+.marco {
+  position: relative;
+  margin: 0 -0.4rem;
+  padding: 0.4rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(#8a5626, #5e3410);
+  box-shadow: inset 0 2px 0 #c58d4d, inset 0 0 0 2px #4a270a, 0 5px 0 #4a270a, 0 12px 16px #3f260655;
+}
+.jugador {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+  margin: 0.35rem 0;
+  padding: 0.05rem 0.7rem 0.05rem 0.1rem;
+  border: 2px solid #6b3d14;
+  border-radius: 2rem;
+  background: #fff6dcd9;
+  text-align: left;
+}
+#abajo { margin-top: 0.8rem; }
+.jugador .medalla { display: block; flex: none; width: 2.1rem; height: 2.1rem; border: 0; background: #e3c27e; }
+.jugador .medalla .pieza { width: 2.1rem; height: 2.1rem; }
+.jugador .nombre { font: 400 1.05rem/1 var(--letra); white-space: nowrap; }
+.jugador small { font-size: 0.8rem; line-height: 1.1; }
+.jugador.turno { background: linear-gradient(#fff3c4, #ffd75e); box-shadow: 0 0 14px 4px #ffc933c0; }
+.presas { display: flex; flex: 1; justify-content: flex-end; min-width: 0; padding-left: 0.9rem; }
+.presas .pieza { flex: 0 1 1.45rem; width: 1.45rem; min-width: 0.5rem; margin-left: -0.55rem; }
+
+#consejo { min-height: 2.6em; margin: 0.5rem 0 0; padding: 0.25rem 0.6rem; border-radius: 0.9rem; background: #fff6dcd9; font-size: 0.92rem; line-height: 1.3; display: grid; place-items: center; }
+.acciones { display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.6rem; }
+.acciones button {
+  flex: 1;
+  max-width: 11rem;
+  margin: 0;
+  padding: 0.45rem 0.4rem;
+  border: 2px solid #6b3d14;
+  border-radius: 0.9rem;
+  background: #f3d898;
+  box-shadow: inset 0 2px 0 #fff8, 0 4px 0 #a8722f;
+  font: 400 1rem/1.2 var(--letra);
+}
+.acciones b { margin-left: 0.35rem; font-weight: 400; }
+
+input:focus-visible { outline: 3px solid var(--oro); }
+#invitacion { margin: 0.6rem 0; }
+#invitacion p { margin: 0 0 0.6rem; }
+#invitacion .modo { margin: 0.7rem 0 0; }
+input { box-sizing: border-box; width: 100%; padding: 0.6rem; border: 2px solid #c9a566; border-radius: 0.7rem; background: #fffdf7; color: var(--tinta); font-size: 1rem; }
+
+#final { position: absolute; inset: 50% 1.4rem auto; z-index: 2; transform: translateY(-50%); animation: llegar 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); }
+#final .trofeo { display: flex; justify-content: center; margin-top: -4rem; filter: drop-shadow(0 0 12px var(--oro)); }
+#final .trofeo .pieza { width: 6rem; margin: 0 -0.8rem; }
+#final h2 { font-size: 2rem; }
+#final p { margin: 0.3rem 0 0.9rem; }
+#final #ver-tablero { margin: 0; padding: 0.4rem 1rem; border-color: transparent; background: none; text-decoration: underline; }
+@keyframes llegar { from { opacity: 0; transform: translateY(-50%) scale(0.6); } }
+
+/* 5. Las preguntas */
+#dialogo { width: min(20rem, 100vw - 3rem); box-sizing: border-box; padding: 1.2rem; border: 2px solid #6b3d14; border-radius: 1.1rem; background: var(--crema); box-shadow: 0 5px 0 #a8722f, 0 7px 0 #6b3d14; color: var(--tinta); text-align: center; }
+#dialogo::backdrop { background: #2a1804a0; }
+#dialogo p { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.35; }
+#dialogo input { margin-bottom: 1rem; }
+#dialogo .botones { display: flex; flex-direction: row-reverse; gap: 0.7rem; }
+#dialogo .botones button { flex: 1; margin: 0 0 0.4rem; }
+#dialogo .botones .modo { font: 400 1.25rem var(--letra); }
+#dialogo .botones button:not(.modo) { border-color: #c9a566; border-radius: 1.1rem; font: 400 1.1rem var(--letra); }
+
+@media (prefers-reduced-motion: reduce) {
+  #escena .pieza, #final { animation: none; }
+}
+
+/* 6. "Aprender", con la misma letra y los mismos botones */
+#pantalla-aprender h2, #pantalla-aprender h3, #pantalla-aprender .rotulo b { font-family: var(--letra); font-weight: 400; letter-spacing: 0.01em; }
+#pantalla-aprender h3 { font-size: 1.15rem; }
+#mandos button, .opciones-camino button, #elegir, #respuestas button:not(.suave), #pasos button {
+  border: 2px solid #6b3d14;
+  border-radius: 0.9rem;
+  font-family: var(--letra);
+  font-weight: 400;
+}
+#mandos button, .opciones-camino button, #elegir, #respuestas button:not(.suave) { background: #f3d898; box-shadow: inset 0 2px 0 #fff8, 0 4px 0 #a8722f; }
+#mandos .destacado, #siguiente, #elegir, #respuestas .destacado { background: var(--oro) !important; box-shadow: inset 0 2px 0 #fff8, 0 4px 0 #c98a00 !important; }
+#elegir { padding: 0.65rem; font-size: 1.2rem; }
+#tablero-aprender { border: 0.5rem solid #6b3d14; border-radius: 0.8rem; box-sizing: border-box; box-shadow: 0 5px 0 #4a270a, 0 10px 14px #3f260650; }

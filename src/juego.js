@@ -2,6 +2,9 @@
 //
 // Sin modo, juegan dos personas en el mismo móvil. Los otros modos (contra-maquina.js y salon.js)
 // son un objeto con lo que cambia; todo es opcional:
+//   miColor()          'w' o 'b'; si falta, juegan los dos en este móvil
+//   nombres()          { w, b }: cómo se llama cada jugador
+//   icono              la pieza del rival ("n" = caballo); si falta, su rey
 //   puedoMover()       false si no te toca
 //   alCoger(casilla)   al coger una pieza tuya
 //   alMover(jugada)    justo antes de hacer tu jugada
@@ -10,34 +13,72 @@
 //   puedoReiniciar()   false si ahora no se puede empezar otra
 //   nueva()            lo que hace "Nueva partida"
 //   alTraducir()       al cambiar de idioma
+//   alCerrar()         al pasar a otro modo
 import { Chess } from 'chess.js'
 import { INPUT_EVENT_TYPE } from 'cm-chessboard/src/Chessboard.js'
 import { MARKER_TYPE } from 'cm-chessboard/src/extensions/markers/Markers.js'
 import { crearTablero, preguntarPieza, cerrarPregunta } from './tablero.js'
 import { destellos } from './destellos.js'
+import { preguntar } from './dialogo.js'
 import { t } from './textos.js'
-import { $ } from './utiles.js'
+import { $, pieza } from './utiles.js'
 
 export const partida = new Chess() // chess.js guarda la partida y sabe qué es legal
 export const tablero = crearTablero($('tablero'), { posicion: partida.fen() })
 
 let modo = null
-export const ponerModo = (nuevo) => { modo = nuevo }
+let abajo = 'w' // el color que se ve en la parte de abajo
+
+export function ponerModo(nuevo) {
+  modo?.alCerrar?.()
+  modo = nuevo
+  abajo = modo?.miColor() ?? 'w'
+  tablero.setOrientation(abajo)
+  ponerAviso(() => '')
+}
 
 // Cambia al empezar otra partida o deshacer, para descartar lo que llegue tarde
 let tanda = 0
 export const tandaActual = () => tanda
 
-// 1. Los textos: turno, jaque o final de partida, y el aviso de encima
-function mostrarEstado() {
-  const color = t()[partida.turn()]
-  const rival = t()[partida.turn() === 'w' ? 'b' : 'w']
+const otro = (color) => (color === 'w' ? 'b' : 'w')
 
-  if (partida.isCheckmate()) $('estado').textContent = t().mate(rival)
-  else if (partida.isStalemate()) $('estado').textContent = t().ahogado
-  else if (partida.isDraw()) $('estado').textContent = t().tablas
-  else if (partida.isCheck()) $('estado').textContent = t().jaque(color)
-  else $('estado').textContent = t().turno(color)
+// 1. Lo que se ve alrededor del tablero: el turno, los dos jugadores y el cartel del final
+function resumen() {
+  if (partida.isCheckmate()) return t().mate(t()[otro(partida.turn())])
+  if (partida.isStalemate()) return t().ahogado
+  if (partida.isDraw()) return t().tablas
+  const color = t()[partida.turn()]
+  return partida.isCheck() ? t().jaque(color) : t().turno(color)
+}
+
+const ORDEN = 'qrbnp'
+function pintarJugador(sitio, color, historia) {
+  const placa = $(sitio)
+  const rival = modo !== null && color !== modo.miColor()
+  const presas = historia.filter((j) => j.captured && j.color === color).map((j) => j.captured)
+  presas.sort((x, y) => ORDEN.indexOf(x) - ORDEN.indexOf(y))
+  placa.classList.toggle('turno', partida.turn() === color && !partida.isGameOver())
+  placa.querySelector('.medalla').replaceChildren(pieza(color + ((rival && modo.icono?.()) || 'k')))
+  placa.querySelector('.nombre').textContent = modo?.nombres()[color] ?? t()[color]
+  placa.querySelector('.presas').replaceChildren(...presas.map((p) => pieza(otro(color) + p)))
+}
+
+function pintarAlrededor() {
+  const historia = partida.history({ verbose: true })
+  $('estado').textContent = resumen()
+  pintarJugador('arriba', otro(abajo), historia)
+  pintarJugador('abajo', abajo, historia)
+  rotularFinal()
+}
+
+function rotularFinal() {
+  const ganador = partida.isCheckmate() ? otro(partida.turn()) : null
+  const titulo = !ganador ? t().finTablas
+    : !modo ? t().finMate : ganador === modo.miColor() ? t().hasGanado : t().hasPerdido
+  $('final').querySelector('.trofeo').replaceChildren(...(ganador ? [ganador] : ['w', 'b']).map((c) => pieza(`${c}k`)))
+  $('final').querySelector('h2').textContent = titulo
+  $('final').querySelector('p').textContent = ganador && !modo ? t().ganan(t()[ganador]) : resumen()
 }
 
 // El aviso se guarda como función para poder repetirlo en el otro idioma
@@ -49,7 +90,7 @@ export function ponerAviso(texto) {
 
 export function traducirJuego() {
   $('aviso').textContent = textoAviso()
-  mostrarEstado()
+  pintarAlrededor()
   modo?.alTraducir?.()
 }
 
@@ -67,13 +108,14 @@ export async function jugar(jugada) {
   const hecha = partida.move(jugada)
   quitarPista()
   modo?.alGuardar?.()
-  mostrarEstado()
+  pintarAlrededor()
   // Espera a que termine la animación (necesario para enroque y captura al paso)
   await tablero.state.moveInputProcess
   if (estaTanda !== tanda) return
   await tablero.setPosition(partida.fen(), true)
   if (estaTanda !== tanda) return
   if (hecha.captured) destellos(hecha.to)
+  $('final').hidden = !partida.isGameOver()
   modo?.alJugar?.()
 }
 
@@ -121,18 +163,25 @@ export function cambiarPartida(cambio) {
   tablero.removeLegalMovesMarkers()
   quitarPista()
   tablero.setPosition(partida.fen(), true)
-  mostrarEstado()
+  pintarAlrededor()
+  $('final').hidden = !partida.isGameOver()
 }
 
 export const reiniciar = () => cambiarPartida(() => partida.reset())
 export const empezada = () => partida.history().length > 0
 
+// Antes de tirar una partida a medias, se pregunta
+export const puedoEmpezar = async () => !empezada() || partida.isGameOver() || preguntar(t().preguntaNueva)
+
+async function otraPartida() {
+  if (modo?.puedoReiniciar?.() === false || !await puedoEmpezar()) return
+  if (modo) modo.nueva()
+  else reiniciar()
+}
+
 export function iniciarJuego() {
   tablero.enableMoveInput(alMover)
-  $('nueva').addEventListener('click', () => {
-    if (modo?.puedoReiniciar?.() === false) return
-    if (empezada() && !confirm(t().preguntaNueva)) return
-    if (modo?.nueva) modo.nueva()
-    else reiniciar()
-  })
+  $('nueva').addEventListener('click', otraPartida)
+  $('otra').addEventListener('click', otraPartida)
+  $('ver-tablero').addEventListener('click', () => { $('final').hidden = true })
 }

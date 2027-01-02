@@ -4,7 +4,7 @@ const mayuscula = (s) => s[0].toUpperCase() + s.slice(1)
 
 export const APRENDER = {
   es: {
-    aprender: '🎓 Aprender', aprendeTitulo: 'Aprende a jugar', volverJuego: '‹ Jugar', volverCamino: '‹ Camino', volverAtras: '‹ Volver',
+    aprender: 'Aprender', aprenderLema: '30 etapas con tu entrenador', aprendeTitulo: 'Aprende a jugar', volverJuego: '‹ Menú', volverCamino: '‹ Camino', volverAtras: '‹ Volver',
     repetir: '↻ Repetir', borrarProgreso: 'Borrar mi progreso',
     preguntaProgreso: '¿Borrar todas tus estrellas y empezar de cero?',
     hacerPrueba: '🎯 Prueba de nivel', tituloPrueba: (i, total) => `¿Qué nivel tienes? ${i}/${total}`, tituloPruebaInicio: '¿Qué nivel tienes?',
@@ -226,7 +226,7 @@ export const APRENDER = {
   },
 
   en: {
-    aprender: '🎓 Learn', aprendeTitulo: 'Learn to play', volverJuego: '‹ Play', volverCamino: '‹ Path', volverAtras: '‹ Back',
+    aprender: 'Learn', aprenderLema: '30 stages with your coach', aprendeTitulo: 'Learn to play', volverJuego: '‹ Menu', volverCamino: '‹ Path', volverAtras: '‹ Back',
     repetir: '↻ Restart', borrarProgreso: 'Delete my progress',
     preguntaProgreso: 'Delete all your stars and start from scratch?',
     hacerPrueba: '🎯 Level test', tituloPrueba: (i, total) => `What is your level? ${i}/${total}`, tituloPruebaInicio: 'What is your level?',

@@ -1,3 +1,4 @@
+/* Lo común: la página, los botones, el tablero y los destellos */
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
@@ -13,45 +14,21 @@ main {
   text-align: center;
 }
 
-#tablero {
-  width: 100%;
-}
-
 button {
   margin-top: 1rem;
   padding: 0.75rem 1.5rem;
+  font-family: inherit;
   font-size: 1rem;
   border: 1px solid #555;
   border-radius: 0.5rem;
   background: #fff;
+  color: #3b2409; /* sin esto, el iPhone pinta las letras de azul */
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.25s, box-shadow 0.25s, transform 0.1s;
 }
 
 button:disabled { opacity: 0.4; }
-
-#enlace {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.5rem;
-  font-size: 1rem;
-}
-
-#opciones label {
-  display: inline-block;
-  margin: 1rem 0.5rem 0;
-}
-
-select {
-  font-size: 1rem;
-  padding: 0.25rem;
-}
-
-a {
-  color: #555;
-  font-size: 0.8rem;
-}
 
 #idioma {
   margin: 0;
@@ -108,20 +85,5 @@ button:active {
   border-radius: 50%;
   background: radial-gradient(circle, #fff 0%, #ffe45c 30%, #b98cff88 55%, transparent 70%);
 }
-
-#lista {
-  list-style: none;
-  padding: 0;
-}
-
-#lista button {
-  margin: 0.4rem 0.2rem 0;
-}
-
-/* Las licencias tienen que poder consultarse, pero no estorbar */
-#acerca { margin-top: 2rem; font-size: 0.8rem; color: #6d5a3a; }
-#acerca summary { cursor: pointer; list-style: none; }
-#acerca summary::-webkit-details-marker { display: none; }
-#acerca p { margin: 0.6rem 0 0; }
 
 [hidden] { display: none !important; }

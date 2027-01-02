@@ -12,55 +12,125 @@
   <body>
     <main>
       <button id="idioma" type="button" data-t="otroIdioma"></button>
-      <div id="juego">
-        <h1>Frachess</h1>
-        <p id="aviso" aria-live="polite"></p>
-        <div id="invitacion" hidden>
-          <input id="enlace" type="text" readonly aria-label="Enlace de la partida" />
-          <button id="compartir" type="button" data-t="compartir"></button>
+      <section id="portada" hidden>
+        <h1 aria-label="Frachess">
+          <span>Fr</span><svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 0L21.6 9C22.4 18 25 27 30 36L37 50H27.5C26.5 43 24 39.5 20 39.5S13.5 43 12.5 50H3L10 36C15 27 17.6 18 18.4 9ZM17.2 23H22.8L23.6 28H16.4Z" fill-rule="evenodd" /></svg><span>chess</span>
+        </h1>
+        <div id="escena" aria-hidden="true">
+          <svg class="pieza p1 negra" viewBox="0 0 40 40" aria-hidden="true"><use href="#bq" /></svg>
+          <svg class="pieza p2 negra" viewBox="0 0 40 40" aria-hidden="true"><use href="#bb" /></svg>
+          <svg class="pieza p3 negra" viewBox="0 0 40 40" aria-hidden="true"><use href="#bn" /></svg>
+          <svg class="pieza p4" viewBox="0 0 40 40" aria-hidden="true"><use href="#wk" /></svg>
+          <svg class="pieza p5" viewBox="0 0 40 40" aria-hidden="true"><use href="#wb" /></svg>
+          <svg class="pieza p6 espejo" viewBox="0 0 40 40" aria-hidden="true"><use href="#wn" /></svg>
         </div>
-        <p id="estado" aria-live="polite"></p>
-        <div id="tablero"></div>
-        <p id="consejo" aria-live="polite"></p>
-        <div id="ayudas" hidden>
-          <button id="pista" type="button" data-t="pista"></button>
-          <button id="deshacer" type="button" data-t="deshacer"></button>
+        <button id="seguir" class="modo seguir" type="button" hidden><b data-t="seguir"></b></button>
+        <button id="contra" class="modo rojo" type="button">
+          <span class="figura"><svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#bk" /></svg></span>
+          <span class="letrero"><b data-t="contra"></b><small data-t="contraLema"></small></span>
+        </button>
+        <button id="abrir-aprender" class="modo oro" type="button">
+          <span class="figura"><svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#wn" /></svg></span>
+          <span class="letrero"><b data-t="aprender"></b><small id="aprender-lema"></small></span>
+        </button>
+        <div class="pareja">
+          <button id="dos" class="modo verde" type="button">
+            <span class="figura"><svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#wp" /></svg><svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#bp" /></svg></span>
+            <span class="letrero"><b data-t="dos"></b><small data-t="dosLema"></small></span>
+          </button>
+          <button id="invitar" class="modo azul" type="button">
+            <span class="figura"><svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#wr" /></svg><svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#br" /></svg></span>
+            <span class="letrero"><b data-t="invitar"></b><small data-t="invitarLema"></small></span>
+          </button>
         </div>
-        <button id="abrir-aprender" type="button" data-t="aprender"></button>
-        <button id="nueva" type="button" data-t="nueva"></button>
-        <button id="invitar" type="button" data-t="invitar"></button>
-        <button id="contra" type="button" data-t="contra"></button>
-        <button id="salir" type="button" hidden data-t="salir"></button>
-        <div id="opciones" hidden>
-          <label><span data-t="nivel"></span>
-            <select id="nivel">
-              <option value="aprendiz" data-t="aprendiz"></option>
-              <option value="facil" data-t="facil"></option>
-              <option value="medio" data-t="medio"></option>
-              <option value="dificil" data-t="dificil"></option>
-            </select>
-          </label>
-          <label><span data-t="color"></span>
-            <select id="color">
-              <option value="w" data-t="w"></option>
-              <option value="b" data-t="b"></option>
-              <option value="azar" data-t="azar"></option>
-            </select>
-          </label>
-          <button id="empezar" type="button" data-t="empezar"></button>
-        </div>
-        <section id="salones" hidden>
+        <div id="salones" class="cartel" hidden>
           <h2 data-t="salones"></h2>
           <ul id="lista"></ul>
           <p data-t="notaSalones"></p>
-        </section>
+        </div>
         <details id="acerca">
           <summary data-t="acerca"></summary>
           <p><a href="./motor/Copying.txt" target="_blank" data-t="motor"></a></p>
           <p><a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener" data-t="codigo"></a></p>
           <p><a href="./licencias.txt" target="_blank" data-t="licencias"></a></p>
         </details>
-      </div>
+      </section>
+
+      <section id="rival" hidden>
+        <header class="barra">
+          <button class="redondo a-portada" type="button">‹</button>
+          <h2 data-t="eligeRival"></h2>
+        </header>
+        <div id="niveles">
+          <button class="carta" type="button" data-nivel="aprendiz">
+            <svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#bp" /></svg>
+            <b data-t="aprendiz"></b><small data-t="aprendizLema"></small>
+          </button>
+          <button class="carta" type="button" data-nivel="facil">
+            <svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#bn" /></svg>
+            <b data-t="facil"></b><small data-t="facilLema"></small>
+          </button>
+          <button class="carta" type="button" data-nivel="medio">
+            <svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#br" /></svg>
+            <b data-t="medio"></b><small data-t="medioLema"></small>
+          </button>
+          <button class="carta" type="button" data-nivel="dificil">
+            <svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#bq" /></svg>
+            <b data-t="dificil"></b><small data-t="dificilLema"></small>
+          </button>
+        </div>
+        <h3 data-t="color"></h3>
+        <div id="colores">
+          <button class="carta" type="button" data-color="w">
+            <svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#wk" /></svg>
+            <b data-t="w"></b>
+          </button>
+          <button class="carta" type="button" data-color="b">
+            <svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#bk" /></svg>
+            <b data-t="b"></b>
+          </button>
+          <button class="carta" type="button" data-color="azar">
+            <svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#wk" /></svg><svg class="pieza" viewBox="0 0 40 40" aria-hidden="true"><use href="#bk" /></svg>
+            <b data-t="azar"></b>
+          </button>
+        </div>
+        <button id="empezar" class="modo oro" type="button"><b data-t="empezar"></b></button>
+      </section>
+
+      <section id="partida" hidden>
+        <header class="barra">
+          <button id="salir" class="redondo" type="button">‹</button>
+          <p id="estado" aria-live="polite"></p>
+        </header>
+        <div id="invitacion" class="cartel" hidden>
+          <p data-t="pasaEnlace"></p>
+          <input id="enlace" type="text" readonly />
+          <button id="compartir" class="modo oro" type="button"><b data-t="compartir"></b></button>
+        </div>
+        <div id="arriba" class="jugador">
+          <span class="medalla"></span><b class="nombre"></b><small id="aviso" aria-live="polite"></small><span class="presas"></span>
+        </div>
+        <div class="marco">
+          <div id="tablero"></div>
+          <div id="final" class="cartel" role="status" hidden>
+            <span class="trofeo"></span>
+            <h2></h2>
+            <p></p>
+            <button id="otra" class="modo oro" type="button"><b data-t="otra"></b></button>
+            <button id="ver-tablero" type="button" data-t="verTablero"></button>
+          </div>
+        </div>
+        <div id="abajo" class="jugador">
+          <span class="medalla"></span><b class="nombre"></b><span class="presas"></span>
+        </div>
+        <p id="consejo" aria-live="polite" hidden></p>
+        <div class="acciones">
+          <button id="pista" type="button" hidden><span aria-hidden="true">💡</span><b data-t="pistaCorta"></b></button>
+          <button id="deshacer" type="button" hidden><span aria-hidden="true">↩</span><b data-t="deshacerCorto"></b></button>
+          <button id="nueva" type="button"><span aria-hidden="true">↻</span><b data-t="nuevaCorta"></b></button>
+        </div>
+      </section>
+
       <section id="pantalla-aprender" hidden>
         <div id="camino">
           <button id="volver-juego" class="volver" type="button" data-t="volverJuego"></button>
@@ -108,6 +178,14 @@
         </div>
       </section>
     </main>
+    <dialog id="dialogo">
+      <p></p>
+      <input type="text" autocomplete="off" />
+      <div class="botones">
+        <button class="modo oro" type="button"></button>
+        <button type="button"></button>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

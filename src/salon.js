@@ -4,7 +4,9 @@
 import { conectar } from './red.js'
 import { leer, escribir } from './almacen.js'
 import { listaSalones, anotarSalon, huella } from './salones.js'
-import { partida, tablero, jugar, ponerAviso, ponerModo, reiniciar, cambiarPartida } from './juego.js'
+import { partida, jugar, ponerAviso, ponerModo, reiniciar, cambiarPartida } from './juego.js'
+import { soloPartida } from './pantallas.js'
+import { preguntar, avisar, pedirTexto } from './dialogo.js'
 import { t } from './textos.js'
 import { $ } from './utiles.js'
 
@@ -12,27 +14,29 @@ export const sala = new URLSearchParams(location.search).get('sala')
 const anfitrion = sala !== null && leer(`sala-${sala}`) !== null
 const miColor = anfitrion ? 'w' : 'b'
 let red = null
+let dentro = anfitrion // el invitado no está dentro hasta que el anfitrión le manda la partida
 
 const salirDelSalon = () => { location.href = location.pathname }
 
 // 1. Quién entra. Hace falta la palabra secreta y, la primera vez, el permiso del anfitrión.
 const MAX_FALLOS = 5
 const rechazados = new Set()
+const preguntados = new Map() // los que esperan respuesta: si vuelven a llamar, no se pregunta otra vez
 let fallos = 0
 
-function admitir({ llave, palabra } = {}) {
+async function admitir({ llave, palabra } = {}) {
   if (typeof llave !== 'string' || llave.length < 8 || rechazados.has(llave)) return 'no'
   if (fallos >= MAX_FALLOS || palabra !== leer(`palabra-${sala}`)) {
     fallos++
     return 'palabra'
   }
   if (llave === leer(`llave-${sala}`)) return 'si'
-  if (!confirm(t().entra)) {
-    rechazados.add(llave)
-    return 'no'
-  }
-  escribir(`llave-${sala}`, llave)
-  return 'si'
+  if (!preguntados.has(llave)) preguntados.set(llave, preguntar(t().entra))
+  const si = await preguntados.get(llave)
+  preguntados.delete(llave)
+  if (si) escribir(`llave-${sala}`, llave)
+  else rechazados.add(llave)
+  return si ? 'si' : 'no'
 }
 
 // La llave de este móvil: así el anfitrión reconoce a quien ya dejó entrar
@@ -56,13 +60,13 @@ async function pedirPalabra() {
   if (recordada.leer()) return recordada.leer()
   for (;;) {
     const estrenar = anfitrion && !leer(`palabra-${sala}`)
-    const palabra = prompt(estrenar ? t().palabraNueva : t().palabra)
+    const palabra = await pedirTexto(estrenar ? t().palabraNueva : t().palabra)
     if (palabra === null) return null
     if (palabra.trim().length < 4) continue
     const marca = await huella(sala, palabra)
     if (estrenar) escribir(`palabra-${sala}`, marca)
     if (anfitrion && marca !== leer(`palabra-${sala}`)) {
-      alert(t().palabraMal)
+      await avisar(t().palabraMal)
       continue
     }
     recordada.guardar(marca)
@@ -86,23 +90,25 @@ const mensajes = {
     if (legal) jugar({ from, to, promotion })
     else if (anfitrion) enviarPartida()
   },
-  nueva() {
-    if (!anfitrion || !confirm(t().pideNueva)) return
+  async nueva() {
+    if (!anfitrion || !await preguntar(t().pideNueva)) return
     reiniciar()
     enviarPartida()
   },
   partida({ pgn, nombre }) {
     if (anfitrion) return
+    dentro = true
+    rotularAviso()
     if (typeof nombre === 'string') anotarSalon(sala, nombre)
     if (typeof pgn !== 'string' || pgn.length > 20000) return
     try {
       cambiarPartida(() => partida.loadPgn(pgn))
     } catch { /* partida estropeada: se queda la que había */ }
   },
-  rechazo({ motivo }) {
+  async rechazo({ motivo }) {
     if (anfitrion) return
     recordada.olvidar()
-    alert(motivo === 'palabra' ? t().palabraMal : t().noAdmitido)
+    await avisar(motivo === 'palabra' ? t().palabraMal : t().noAdmitido)
     salirDelSalon()
   },
 }
@@ -111,15 +117,26 @@ function alRecibir(mensaje) {
   if (Object.hasOwn(mensajes, mensaje?.tipo)) mensajes[mensaje.tipo](mensaje)
 }
 
+// Conectado de verdad: hay conexión y el anfitrión te ha dejado entrar
+const listo = () => dentro && Boolean(red?.conectado())
+
+function rotularAviso() {
+  ponerAviso(() => (listo() ? t().conectado
+    : anfitrion ? t().esperando : red?.conectado() ? t().llamando : t().buscando))
+  $('invitacion').hidden = !anfitrion || listo()
+}
+
 const modo = {
-  puedoMover: () => partida.turn() === miColor && Boolean(red?.conectado()),
+  miColor: () => miColor,
+  nombres: () => (miColor === 'w' ? { w: t().tu, b: t().tuRival } : { w: t().tuRival, b: t().tu }),
+  puedoMover: () => partida.turn() === miColor && listo(),
   // El número de jugada permite detectar si un móvil se ha quedado atrás
   alMover: (jugada) => red.enviar({ tipo: 'jugada', jugada, numero: partida.history().length }),
   alGuardar() {
     if (anfitrion) escribir(`sala-${sala}`, partida.pgn())
     anotarSalon(sala)
   },
-  puedoReiniciar: () => Boolean(red?.conectado()),
+  puedoReiniciar: listo,
   nueva() {
     if (!anfitrion) return red.enviar({ tipo: 'nueva' })
     reiniciar()
@@ -128,23 +145,15 @@ const modo = {
 }
 
 // 3. Entrar
-export function prepararSalon() {
-  for (const id of ['invitar', 'contra', 'abrir-aprender']) $(id).hidden = true
-  $('salir').hidden = false
-  $('salir').dataset.t = 'volver'
-  if (anfitrion) {
-    try { partida.loadPgn(leer(`sala-${sala}`)) } catch { partida.reset() }
-  } else tablero.setOrientation('b')
-  tablero.setPosition(partida.fen())
-  $('enlace').value = location.href
-  ponerModo(modo)
-  ponerAviso(() => t().conectando)
-}
-
 export async function entrarEnSalon() {
+  soloPartida()
+  ponerModo(modo)
+  cambiarPartida(() => {
+    try { if (anfitrion) partida.loadPgn(leer(`sala-${sala}`)) } catch { partida.reset() }
+  })
+  ponerAviso(() => t().conectando)
   const palabra = await pedirPalabra()
   if (palabra === null) return salirDelSalon()
-  anotarSalon(sala)
   red = conectar({
     sala,
     anfitrion,
@@ -153,14 +162,15 @@ export async function entrarEnSalon() {
     alRecibir,
     alConectar: () => anfitrion && enviarPartida(),
     alCambiar(situacion) {
-      const conectado = situacion === 'conectado'
-      ponerAviso(() => (conectado ? t().conectado(t()[miColor]) : anfitrion ? t().esperando : t().buscando))
-      $('invitacion').hidden = !anfitrion || conectado
+      if (situacion !== 'conectado') dentro = anfitrion
+      rotularAviso()
     },
   })
 }
 
 export function iniciarSalon() {
+  $('salir').addEventListener('click', salirDelSalon)
+  $('enlace').value = location.href
   $('enlace').addEventListener('click', () => $('enlace').select())
   $('compartir').addEventListener('click', () => {
     // El menú de compartir solo existe con https; si no, se copia a mano

@@ -27,8 +27,11 @@ export function conectar({ sala, anfitrion, admitir, datos, alRecibir, alConecta
     })
   }
 
+  // Puede haberse abierto ya, mientras el anfitrión decidía
+  const alAbrir = (nueva, f) => (nueva.open ? f() : nueva.on('open', f))
+
   function preparar(nueva) {
-    nueva.on('open', () => {
+    alAbrir(nueva, () => {
       const vieja = conexion
       conexion = nueva
       if (nueva === llamada) llamada = null
@@ -62,11 +65,11 @@ export function conectar({ sala, anfitrion, admitir, datos, alRecibir, alConecta
   }
 
   // Solo entra el rival que tú hayas aceptado; al resto se le cierra la puerta
-  function recibirLlamada(nueva) {
+  async function recibirLlamada(nueva) {
     if (!anfitrion) return nueva.close()
-    const respuesta = admitir(nueva.metadata ?? undefined)
+    const respuesta = await admitir(nueva.metadata ?? undefined)
     if (respuesta === 'si') return preparar(nueva)
-    nueva.on('open', () => {
+    alAbrir(nueva, () => {
       nueva.send({ tipo: 'rechazo', motivo: respuesta })
       setTimeout(() => nueva.close(), 1000)
     })
