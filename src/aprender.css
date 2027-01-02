@@ -285,6 +285,10 @@ button.etapa:focus-visible .medalla { box-shadow: 0 0 14px 4px var(--luz); }
 
 .saltada { opacity: 0.6; }
 
+/* Sin esto, el iPhone pinta de azul las letras de los botones */
+#pantalla-aprender button,
+#abrir-aprender { color: #3b2409; }
+
 #abrir-aprender,
 #siguiente,
 .destacado {
