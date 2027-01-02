@@ -1,6 +1,7 @@
 // Todos los textos de la app, en los dos idiomas. Cada móvil elige el suyo.
 // Los de "Aprender" son muchos y van aparte.
-import { APRENDER } from './textos-aprender.js'
+import { leer, escribir } from './almacen.js'
+import { APRENDER } from './aprender/textos.js'
 
 const TEXTOS = {
   es: {
@@ -9,7 +10,7 @@ const TEXTOS = {
     nueva: 'Nueva partida', invitar: 'Jugar con un amigo', contra: 'Jugar contra la máquina', salir: 'Dos jugadores',
     compartir: 'Compartir', enlace: 'Enlace de la partida', nivel: 'Nivel', color: 'Juegas con', empezar: 'Empezar',
     facil: 'Fácil', medio: 'Medio', dificil: 'Difícil', w: 'Blancas', b: 'Negras', azar: 'Al azar',
-    motor: 'Motor Stockfish.js (GPLv3)', codigo: 'código fuente',
+    acerca: 'Acerca de', motor: 'Motor de ajedrez: Stockfish.js (GPLv3)', codigo: 'Su código fuente', licencias: 'Otras licencias',
     mate: (c) => `Jaque mate. Ganan las ${c.toLowerCase()}.`, ahogado: 'Tablas por ahogado.', tablas: 'Tablas.',
     jaque: (c) => `Jaque. Juegan las ${c.toLowerCase()}.`, turno: (c) => `Juegan las ${c.toLowerCase()}.`,
     local: 'Dos jugadores en este móvil.', conectando: 'Conectando…', buscando: 'Buscando a tu rival…',
@@ -45,7 +46,7 @@ const TEXTOS = {
     nueva: 'New game', invitar: 'Play with a friend', contra: 'Play the computer', salir: 'Two players',
     compartir: 'Share', enlace: 'Game link', nivel: 'Level', color: 'You play', empezar: 'Start',
     facil: 'Easy', medio: 'Medium', dificil: 'Hard', w: 'White', b: 'Black', azar: 'Random',
-    motor: 'Stockfish.js engine (GPLv3)', codigo: 'source code',
+    acerca: 'About', motor: 'Chess engine: Stockfish.js (GPLv3)', codigo: 'Its source code', licencias: 'Other licences',
     mate: (c) => `Checkmate. ${c} wins.`, ahogado: 'Draw by stalemate.', tablas: 'Draw.',
     jaque: (c) => `Check. ${c} to move.`, turno: (c) => `${c} to move.`,
     local: 'Two players on this phone.', conectando: 'Connecting…', buscando: 'Looking for your opponent…',
@@ -78,10 +79,8 @@ const TEXTOS = {
 }
 
 function inicial() {
-  try {
-    const guardado = localStorage.getItem('idioma')
-    if (guardado in TEXTOS) return guardado
-  } catch { /* sin guardado */ }
+  const guardado = leer('idioma')
+  if (Object.hasOwn(TEXTOS, guardado)) return guardado
   return navigator.language.startsWith('es') ? 'es' : 'en'
 }
 
@@ -90,5 +89,5 @@ export const t = () => TEXTOS[idioma]
 
 export function cambiarIdioma() {
   idioma = idioma === 'es' ? 'en' : 'es'
-  try { localStorage.setItem('idioma', idioma) } catch { /* sin guardado */ }
+  escribir('idioma', idioma)
 }

@@ -18,33 +18,50 @@ export function rivalDeEtapa(n) {
 
 export function crearMotor() {
   const worker = new Worker(`${import.meta.env.BASE_URL}motor/stockfish.js`)
-  let responder = null
-  let fallar = null
+  let pregunta = null // la que se está pensando: { bien, mal }
+  let roto = null // el error, si no ha podido cargar
+  let cola = Promise.resolve()
 
   worker.onmessage = ({ data }) => {
     const [clave, jugada] = String(data).split(' ')
-    if (clave === 'bestmove') responder?.(jugada)
+    if (clave === 'bestmove') pregunta?.bien(jugada)
   }
-  worker.onerror = () => fallar?.(new Error('El motor no ha cargado'))
+  worker.onerror = () => {
+    roto = new Error('El motor no ha cargado')
+    pregunta?.mal(roto)
+  }
   worker.postMessage('uci')
 
-  return {
-    // nivel: un nombre de NIVELES o directamente { fuerza, orden, azar }
-    async pensar(fen, nivel) {
-      const { fuerza, orden, azar } = NIVELES[nivel] ?? nivel
-      if (Math.random() < azar) {
-        const legales = new Chess(fen).moves({ verbose: true })
-        const { from, to, promotion } = legales[Math.floor(Math.random() * legales.length)]
-        return { from, to, promotion }
-      }
-      const texto = await new Promise((bien, mal) => {
-        const limite = setTimeout(() => mal(new Error('El motor no responde')), 20000)
-        responder = (j) => { clearTimeout(limite); bien(j) }
-        fallar = (e) => { clearTimeout(limite); mal(e) }
+  async function preguntar(fen, { fuerza, orden }) {
+    if (roto) throw roto
+    let limite
+    try {
+      return await new Promise((bien, mal) => {
+        pregunta = { bien, mal }
+        limite = setTimeout(() => mal(new Error('El motor no responde')), 20000)
         worker.postMessage(`setoption name Skill Level value ${fuerza}`)
         worker.postMessage(`position fen ${fen}`)
         worker.postMessage(orden)
       })
+    } finally {
+      clearTimeout(limite)
+      pregunta = null
+    }
+  }
+
+  return {
+    // nivel: un nombre de NIVELES o directamente { fuerza, orden, azar }
+    async pensar(fen, nivel) {
+      const ajustes = NIVELES[nivel] ?? nivel
+      if (Math.random() < ajustes.azar) {
+        const legales = new Chess(fen).moves({ verbose: true })
+        const { from, to, promotion } = legales[Math.floor(Math.random() * legales.length)]
+        return { from, to, promotion }
+      }
+      // De una en una: si pides una pista y mueves enseguida, las respuestas no se cruzan
+      const turno = cola.then(() => preguntar(fen, ajustes))
+      cola = turno.catch(() => {})
+      const texto = await turno
       return { from: texto.slice(0, 2), to: texto.slice(2, 4), promotion: texto[4] }
     },
     apagar: () => worker.terminate(),

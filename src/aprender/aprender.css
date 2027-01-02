@@ -304,5 +304,3 @@ button.etapa:focus-visible .medalla { box-shadow: 0 0 14px 4px var(--luz); }
   stroke-width: 1.4px;
   stroke-linejoin: round;
 }
-
-[hidden] { display: none !important; }

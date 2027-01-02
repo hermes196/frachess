@@ -1,14 +1,6 @@
-// Salones: partidas entre dos móviles que se pueden dejar a medias y seguir otro día.
+// Los salones guardados: partidas entre dos móviles que se pueden dejar a medias y seguir otro día.
 // La partida se guarda en el móvil de quien creó el salón.
-export function leer(clave) {
-  try { return localStorage.getItem(clave) } catch { return null }
-}
-export function escribir(clave, valor) {
-  try { localStorage.setItem(clave, valor) } catch { /* sin guardado */ }
-}
-function borrar(clave) {
-  try { localStorage.removeItem(clave) } catch { /* sin guardado */ }
-}
+import { leer, escribir, borrar } from './almacen.js'
 
 export function listaSalones() {
   try {

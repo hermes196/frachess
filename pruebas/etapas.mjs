@@ -1,10 +1,10 @@
 // Resuelve los 90 ejercicios de "Aprender" y revisa sus textos. Se ejecuta con: npm test
 import { Chess } from 'chess.js'
-import { ETAPAS } from '../src/etapas.js'
-import { empezar, opciones, aplicar, resolver, puntuar } from '../src/paso.js'
-import { PREGUNTAS, SI_TODO_BIEN } from '../src/prueba.js'
-import { ENTRENADORES } from '../src/entrenador.js'
-import { APRENDER } from '../src/textos-aprender.js'
+import { ETAPAS } from '../src/aprender/etapas.js'
+import { empezar, opciones, aplicar, resolver, puntuar } from '../src/aprender/paso.js'
+import { PREGUNTAS, SI_TODO_BIEN } from '../src/aprender/preguntas.js'
+import { ENTRENADORES } from '../src/aprender/entrenador.js'
+import { APRENDER } from '../src/aprender/textos.js'
 
 const errores = []
 const exigir = (cierto, aviso) => { if (!cierto) errores.push(aviso) }

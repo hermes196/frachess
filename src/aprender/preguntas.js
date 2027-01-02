@@ -2,7 +2,7 @@
 // Van de dos en dos, un par por bloque y cada vez más difíciles. Si fallas una, se termina
 // al acabar ese par y empiezas en la etapa de la pregunta fallada; si fallas las dos, al principio del bloque.
 //
-// Cada pregunta lleva la clave de su etapa, y su texto está en textos-aprender.js.
+// Cada pregunta lleva la clave de su etapa, y su texto está en textos.js.
 // La primera opción es siempre la correcta (en pantalla se barajan). Las opciones son:
 //   - textos, si la pregunta no lleva `jugadas`;
 //   - jugadas de las blancas, si las lleva. `mate` y `gana` dicen qué consigue la buena: lo comprueba npm test.

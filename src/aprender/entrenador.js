@@ -5,6 +5,8 @@
 //   piel, pelo: [color claro, color oscuro] · iris: color de ojos
 //   ropa: detrás de la cara · peinado: encima de la cara · barba, extra: opcionales
 // En los dibujos, url(#en-...) son los colores definidos abajo.
+import { $ } from '../utiles.js'
+
 const TRAJE = `
   <path d="M6 100 Q8 87 24 84 L38 79 L62 79 L76 84 Q92 87 94 100Z" fill="url(#en-ropa)"/>
   <path d="M40 66 V82 L50 90 L60 82 V66Z" fill="url(#en-cuello)"/>`
@@ -107,3 +109,13 @@ export function hablar(texto, tono = '') {
     for (const p of personas) p.classList.remove('hablando')
   }, Math.min(5000, 500 + texto.length * 45))
 }
+
+// Lo que dice en el bocadillo de la lección, como función para poder repetirlo en el otro idioma
+let voz = () => ''
+export function decir(texto, tono = '') {
+  voz = texto
+  $('voz').textContent = texto()
+  $('globo').dataset.tono = tono
+  hablar(texto(), tono)
+}
+export const repetirVoz = () => { $('voz').textContent = voz() }

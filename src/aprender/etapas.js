@@ -1,6 +1,6 @@
 // El camino de "Aprender": 30 etapas en cinco bloques, cada vez más difíciles.
 // Cada etapa tiene 3 ejercicios; el paso 4 (un partido completo) se añade solo, al final del archivo.
-// Los textos van en textos-aprender.js, con la misma clave (torre, alfil…).
+// Los textos van en textos.js, con la misma clave (torre, alfil…).
 // Si cambias un ejercicio, ejecuta `npm test`: los resuelve todos y te dice si alguno falla.
 //
 //   icono     pieza del dibujo (wr = torre blanca) o signo de la notación de ajedrez

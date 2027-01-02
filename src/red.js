@@ -2,62 +2,87 @@
 // Un servidor público solo los presenta; las jugadas viajan de un móvil al otro.
 import { Peer } from 'peerjs'
 
-// anfitrion: true si creas la sala. alRecibir/alConectar/alCambiar: avisos para main.js
+const ESPERA = 12000 // lo que se espera a que conteste una llamada antes de repetirla
+
+// anfitrion: true si creas la sala. alRecibir/alConectar/alCambiar: avisos para salon.js
 export function conectar({ sala, anfitrion, admitir, datos, alRecibir, alConectar, alCambiar }) {
-  const peer = anfitrion ? new Peer(sala) : new Peer()
-  let conexion = null
+  let peer = null
+  let conexion = null // la que está abierta
+  let llamada = null // la que aún no ha contestado (solo el invitado)
+  let desde = 0
+
+  const avisar = () => alCambiar(conexion?.open ? 'conectado' : 'esperando')
+
+  function presentarse() {
+    peer = anfitrion ? new Peer(sala) : new Peer()
+    peer.on('open', () => {
+      avisar()
+      llamar()
+    })
+    peer.on('connection', recibirLlamada)
+    peer.on('error', ({ type }) => {
+      // El rival no está: se le vuelve a llamar en la próxima revisión
+      if (type === 'peer-unavailable') colgar()
+      avisar()
+    })
+  }
 
   function preparar(nueva) {
     nueva.on('open', () => {
-      conexion?.close()
+      const vieja = conexion
       conexion = nueva
-      alCambiar('conectado')
+      if (nueva === llamada) llamada = null
+      vieja?.close()
+      avisar()
       alConectar()
     })
-    nueva.on('data', (datos) => {
-      if (nueva === conexion) alRecibir(datos)
+    nueva.on('data', (mensaje) => {
+      if (nueva === conexion) alRecibir(mensaje)
     })
     nueva.on('close', () => {
       if (nueva !== conexion) return
       conexion = null
-      alCambiar('esperando')
+      avisar()
     })
+  }
+
+  function colgar() {
+    llamada?.close()
+    llamada = null
   }
 
   // El invitado llama a la sala
   function llamar() {
     if (anfitrion || conexion || !peer.open) return
-    preparar(peer.connect(sala, { reliable: true, metadata: datos }))
+    if (llamada && Date.now() - desde < ESPERA) return
+    colgar()
+    llamada = peer.connect(sala, { reliable: true, metadata: datos })
+    desde = Date.now()
+    if (llamada) preparar(llamada)
   }
 
-  if (anfitrion) {
-    // Solo entra el rival que tú hayas aceptado; al resto se le cierra la puerta
-    peer.on('connection', (nueva) => {
-      const respuesta = admitir(nueva.metadata ?? undefined)
-      if (respuesta !== 'si') {
-        nueva.on('open', () => {
-          nueva.send({ tipo: 'rechazo', motivo: respuesta })
-          setTimeout(() => nueva.close(), 1000)
-        })
-        return
-      }
-      preparar(nueva)
+  // Solo entra el rival que tú hayas aceptado; al resto se le cierra la puerta
+  function recibirLlamada(nueva) {
+    if (!anfitrion) return nueva.close()
+    const respuesta = admitir(nueva.metadata ?? undefined)
+    if (respuesta === 'si') return preparar(nueva)
+    nueva.on('open', () => {
+      nueva.send({ tipo: 'rechazo', motivo: respuesta })
+      setTimeout(() => nueva.close(), 1000)
     })
   }
 
-  peer.on('open', () => {
-    alCambiar(conexion ? 'conectado' : 'esperando')
-    llamar()
-  })
-  peer.on('error', () => alCambiar(conexion?.open ? 'conectado' : 'esperando'))
-
   // El iPhone corta la conexión al cambiar de app: hay que recuperarla
   function revisar() {
-    if (document.visibilityState !== 'visible' || peer.destroyed) return
+    if (document.visibilityState !== 'visible') return
+    // PeerJS se da por vencido si falla la primera vez (sin red, o la sala aún ocupada al reabrir la app)
+    if (peer.destroyed) return presentarse()
     if (peer.disconnected) peer.reconnect()
     if (conexion && !conexion.open) conexion = null
     llamar()
   }
+
+  presentarse()
   document.addEventListener('visibilitychange', revisar)
   setInterval(revisar, 4000)
 
